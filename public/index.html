@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>度物科技 - 文献搜索</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="container">
+        <!-- Logo -->
+        <div class="logo-section">
+            <img src="Duowu-logo-7.png" alt="度物科技Logo" class="logo">
+            <h1 class="title">度物科技</h1>
+        </div>
+
+        <!-- 搜索选项 -->
+        <div class="search-section">
+            <p class="instruction">请选择搜索关键词：</p>
+            
+            <div class="options-grid">
+                <label class="option-item">
+                    <input type="checkbox" name="keyword" value="微生物">
+                    <span class="option-btn">微生物</span>
+                </label>
+                <label class="option-item">
+                    <input type="checkbox" name="keyword" value="水稻">
+                    <span class="option-btn">水稻</span>
+                </label>
+                <label class="option-item">
+                    <input type="checkbox" name="keyword" value="玉米">
+                    <span class="option-btn">玉米</span>
+                </label>
+                <label class="option-item">
+                    <input type="checkbox" name="keyword" value="苜蓿">
+                    <span class="option-btn">苜蓿</span>
+                </label>
+                <label class="option-item">
+                    <input type="checkbox" name="keyword" value="小麦">
+                    <span class="option-btn">小麦</span>
+                </label>
+                <label class="option-item">
+                    <input type="checkbox" name="keyword" value="蛋白质">
+                    <span class="option-btn">蛋白质</span>
+                </label>
+                <label class="option-item">
+                    <input type="checkbox" name="keyword" value="单细胞">
+                    <span class="option-btn">单细胞</span>
+                </label>
+                <label class="option-item">
+                    <input type="checkbox" name="keyword" value="其他">
+                    <span class="option-btn">其他</span>
+                </label>
+            </div>
+
+            <!-- 自定义输入 -->
+            <div class="custom-input-section" id="customSection" style="display: none;">
+                <input type="text" id="customKeyword" placeholder="请输入自定义关键词" class="custom-input">
+            </div>
+
+            <!-- AND/OR 选项 -->
+            <div class="logic-options">
+                <span class="logic-label">匹配逻辑：</span>
+                <label class="logic-item">
+                    <input type="radio" name="logic" value="OR" checked>
+                    <span class="logic-btn">OR (满足任一)</span>
+                </label>
+                <label class="logic-item">
+                    <input type="radio" name="logic" value="AND">
+                    <span class="logic-btn">AND (满足全部)</span>
+                </label>
+            </div>
+
+            <!-- GO按钮 -->
+            <button class="go-btn" id="searchBtn">GO</button>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>

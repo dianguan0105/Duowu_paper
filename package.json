@@ -1,0 +1,13 @@
+{
+  "name": "duowu-search",
+  "version": "1.0.0",
+  "description": "度物科技文献搜索网站",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "express": "^4.18.2",
+    "glob": "^9.3.5"
+  }
+}

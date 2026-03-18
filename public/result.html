@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>搜索结果 - 度物科技</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        .result-container {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        .back-section {
+            margin-bottom: 30px;
+        }
+        
+        .back-btn {
+            display: inline-block;
+            padding: 10px 25px;
+            background: linear-gradient(135deg, #ff6b35 0%, #f7931e 100%);
+            color: white;
+            text-decoration: none;
+            border-radius: 25px;
+            font-weight: 500;
+            transition: all 0.3s ease;
+        }
+        
+        .back-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(255, 107, 53, 0.4);
+        }
+        
+        .search-info {
+            text-align: center;
+            margin-bottom: 30px;
+            color: #666;
+        }
+        
+        .search-info h2 {
+            color: #333;
+            margin-bottom: 10px;
+        }
+        
+        .keywords-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            justify-content: center;
+            margin-top: 10px;
+        }
+        
+        .keyword-tag {
+            padding: 5px 15px;
+            background: linear-gradient(135deg, #ff6b35 0%, #f7931e 100%);
+            color: white;
+            border-radius: 15px;
+            font-size: 14px;
+        }
+        
+        .results-list {
+            display: flex;
+            flex-direction: column;
+            gap: 25px;
+        }
+        
+        .result-item {
+            background: white;
+            border-radius: 16px;
+            padding: 25px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.06);
+            transition: all 0.3s ease;
+        }
+        
+        .result-item:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.1);
+        }
+        
+        .result-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 15px;
+        }
+        
+        .result-title a {
+            color: #333;
+            text-decoration: none;
+        }
+        
+        .result-title a:hover {
+            color: #ff6b35;
+        }
+        
+        .matched-keywords {
+            margin-bottom: 15px;
+        }
+        
+        .matched-tag {
+            display: inline-block;
+            padding: 4px 12px;
+            background: #fff3e0;
+            color: #e65100;
+            border-radius: 12px;
+            font-size: 12px;
+            margin-right: 8px;
+            margin-bottom: 5px;
+        }
+        
+        .paper-link {
+            display: inline-block;
+            margin-bottom: 15px;
+            padding: 8px 16px;
+            background: #e8f5e9;
+            color: #2e7d32;
+            border-radius: 8px;
+            font-size: 13px;
+            text-decoration: none;
+            transition: all 0.3s ease;
+        }
+        
+        .paper-link:hover {
+            background: #c8e6c9;
+            transform: translateY(-2px);
+        }
+        
+        .json-summary {
+            background: #f8f9fa;
+            border-radius: 12px;
+            padding: 15px;
+            margin-top: 15px;
+        }
+        
+        .json-summary-item {
+            margin-bottom: 15px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid #e9ecef;
+        }
+        
+        .json-summary-item:last-child {
+            margin-bottom: 0;
+            padding-bottom: 0;
+            border-bottom: none;
+        }
+        
+        .json-summary-item h4 {
+            color: #333;
+            font-size: 14px;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+        
+        .json-summary-item p {
+            color: #666;
+            font-size: 13px;
+            line-height: 1.6;
+        }
+        
+        .no-results {
+            text-align: center;
+            padding: 60px 20px;
+            color: #999;
+        }
+        
+        .no-results h3 {
+            font-size: 24px;
+            margin-bottom: 10px;
+            color: #666;
+        }
+        
+        .loading {
+            text-align: center;
+            padding: 60px 20px;
+            color: #999;
+        }
+    </style>
+</head>
+<body>
+    <div class="result-container">
+        <div class="back-section">
+            <a href="index.html" class="back-btn">← 返回搜索</a>
+        </div>
+        
+        <div class="search-info">
+            <h2>搜索结果</h2>
+            <p>关键词：</p>
+            <div class="keywords-list" id="keywordsList"></div>
+        </div>
+        
+        <div id="resultsContainer">
+            <div class="loading">加载中...</div>
+        </div>
+    </div>
+
+    <script>
+        // 获取URL参数
+        function getUrlParams() {
+            const params = new URLSearchParams(window.location.search);
+            return {
+                keywords: params.get('keywords') || '',
+                logic: params.get('logic') || 'OR'
+            };
+        }
+
+        // 搜索
+        async function search() {
+            const { keywords, logic } = getUrlParams();
+            
+            if (!keywords) {
+                document.getElementById('resultsContainer').innerHTML = 
+                    '<div class="no-results"><h3>请输入搜索关键词</h3></div>';
+                return;
+            }
+
+            // 显示关键词
+            const keywordList = decodeURIComponent(keywords).split(',');
+            const keywordsListEl = document.getElementById('keywordsList');
+            const logicText = logic === 'AND' ? '满足全部关键词' : '满足任一关键词';
+            keywordsListEl.innerHTML = keywordList.map(kw => 
+                `<span class="keyword-tag">${kw}</span>`
+            ).join('') + `<span class="keyword-tag" style="background: #666;">${logicText}</span>`;
+
+            try {
+                const response = await fetch(`/api/search?keywords=${keywords}&logic=${logic}`);
+                const data = await response.json();
+                
+                const container = document.getElementById('resultsContainer');
+                
+                if (!data.results || data.results.length === 0) {
+                    container.innerHTML = `
+                        <div class="no-results">
+                            <h3>未找到相关文献</h3>
+                            <p>请尝试其他关键词组合</p>
+                        </div>
+                    `;
+                    return;
+                }
+
+                container.innerHTML = `
+                    <div class="results-list">
+                        ${data.results.map(result => `
+                            <div class="result-item">
+                                <div class="result-title">
+                                    ${result.paperTitle || result.mdFile}
+                                </div>
+                                <div class="matched-keywords">
+                                    ${result.matchedKeywords.map(kw => 
+                                        `<span class="matched-tag">${kw}</span>`
+                                    ).join('')}
+                                </div>
+                                ${result.paperLink ? `
+                                    <a href="${result.paperLink}" class="paper-link" target="_blank">
+                                        📄 查看文献原文
+                                    </a>
+                                ` : ''}
+                                ${result.jsonTitlesSummaries && result.jsonTitlesSummaries.length > 0 ? `
+                                    <div class="json-summary">
+                                        <h4 style="color: #ff6b35; font-size: 14px; margin-bottom: 12px;">文献结果</h4>
+                                        ${result.jsonTitlesSummaries.map(item => `
+                                            <div class="json-summary-item">
+                                                <h4>${item.title}</h4>
+                                                <p>${item.summary}</p>
+                                            </div>
+                                        `).join('')}
+                                    </div>
+                                ` : ''}
+                            </div>
+                        `).join('')}
+                    </div>
+                `;
+            } catch (error) {
+                console.error('Search error:', error);
+                document.getElementById('resultsContainer').innerHTML = 
+                    '<div class="no-results"><h3>搜索出错</h3><p>请稍后重试</p></div>';
+            }
+        }
+
+        // 页面加载时执行搜索
+        search();
+    </script>
+</body>
+</html>
